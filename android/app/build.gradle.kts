@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,8 +7,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Upload key shared by all games: %USERPROFILE%\upload-key\upload.properties
+// (made once by make-upload-key.ps1). Missing → debug key (phone only, not Play Store).
+val uploadProps = Properties()
+val uploadFile = file(System.getProperty("user.home") + "/upload-key/upload.properties")
+if (uploadFile.exists()) uploadFile.inputStream().use { uploadProps.load(it) }
+
 android {
-    namespace = "com.hafsa.whirl_drop"
+    namespace = "com.hafsa.droprush"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,8 +28,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.hafsa.whirl_drop"
+        applicationId = "com.hafsa.droprush"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -30,11 +37,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (uploadFile.exists()) {
+                storeFile = file(uploadProps.getProperty("storeFile"))
+                storePassword = uploadProps.getProperty("storePassword")
+                keyAlias = uploadProps.getProperty("keyAlias")
+                keyPassword = uploadProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadFile.exists()) "release" else "debug")
         }
     }
 }

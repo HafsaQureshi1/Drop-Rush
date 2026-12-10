@@ -1,4 +1,4 @@
-package com.hafsa.whirl_drop
+package com.hafsa.droprush
 
 import io.flutter.embedding.android.FlutterActivity
 
